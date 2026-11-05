@@ -1,0 +1,9 @@
+{
+  "outer_size_mm": [
+    65.6,
+    61.4,
+    28.6
+  ],
+  "pcb_underside_z": 6.5,
+  "screw": "4x M3 x 25 (cap head) + 4x M3 heat-set insert"
+}
