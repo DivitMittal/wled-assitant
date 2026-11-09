@@ -24,6 +24,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent))
 
+from kigen.board import board_metadata_silkscreen  # noqa: E402
 from kigen.build import main  # noqa: E402
 from kigen.design import Design, Part, Text, Track, Zone  # noqa: E402
 from kigen.libs import module_footprint, module_symbol  # noqa: E402
@@ -172,7 +173,7 @@ def build() -> Design:
         Text("GND", (34.16, 44.0), size=1.0),
         Text("HTU21D", (50.0, 40.25), size=1.0, angle=90),
         Text("JP1 closed = PSU feeds 5V: never with a USB host", (W / 2, 24.4), size=0.8),
-        Text("wled-assitant r1", (W / 2, H - 1.5), layer="B.SilkS", size=1.2),
+        *board_metadata_silkscreen("wled-assitant", "1", "CERN-OHL-P v2", (W / 2, 25.0), layer="B.SilkS", size=1.0),
     ]
 
     ## Data for cad/enclosure.py. Heights above the PCB are estimates; see hardware/README.md.
