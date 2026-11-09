@@ -8,18 +8,85 @@ the outline itself is placed at ORIGIN so the board sits on the drawing sheet.
 from __future__ import annotations
 
 import math
+import re
 import zlib
 from pathlib import Path
 
 import pcbnew
 
-from .design import Design
+from .design import Design, Text
 from .libs import stock_footprint_dir, symbol_pin_names, unconnected_net_name
 from .schematic import resolve_symbol
 
 ORIGIN = (50.0, 50.0)
 SHEET = "/"  # local labels on the root sheet become "/<name>" nets
 VIA_DIAMETER, VIA_DRILL = 0.8, 0.4  # hobby-fab friendly (JLCPCB/PCBWay standard)
+_PASSIVE_REF_RE = re.compile(r"^[RC]\d+$")
+
+
+def pinout_labels(
+    origin: tuple[float, float],
+    pins: list[str],
+    *,
+    pitch: float = 2.54,
+    layer: str = "F.SilkS",
+    size: float = 0.8,
+    angle: float = 0.0,
+    vertical: bool = True,
+) -> list[Text]:
+    """Generate aligned silkscreen pinout labels along a header or terminal row."""
+    ox, oy = origin
+    labels: list[Text] = []
+    for idx, label in enumerate(pins):
+        if not label:
+            continue
+        pos = (ox, round(oy + idx * pitch, 4)) if vertical else (round(ox + idx * pitch, 4), oy)
+        labels.append(Text(label, pos, layer=layer, size=size, angle=angle))
+    return labels
+
+
+def board_metadata_silkscreen(
+    title: str,
+    revision: str,
+    license_id: str,
+    at: tuple[float, float],
+    *,
+    layer: str = "B.SilkS",
+    size: float = 1.0,
+    line_spacing: float = 1.6,
+) -> list[Text]:
+    """Generate stacked board title/revision and license silkscreen lines."""
+    x, y = at
+    lines = [f"{title} r{revision}", license_id]
+    return [
+        Text(line, (x, round(y + idx * line_spacing, 4)), layer=layer, size=size)
+        for idx, line in enumerate(lines)
+        if line.strip()
+    ]
+
+
+def _configure_board_aesthetics(board) -> None:
+    """Configure matte black solder mask, ENIG finish, and silkscreen-to-mask clipping."""
+    ds = board.GetDesignSettings()
+    if hasattr(ds, "GetStackupDescriptor"):
+        stackup = ds.GetStackupDescriptor()
+        if hasattr(stackup, "SetFinish"):
+            stackup.SetFinish("ENIG")
+        elif hasattr(stackup, "SetBoardFinish"):
+            stackup.SetBoardFinish("ENIG")
+        if hasattr(stackup, "GetList"):
+            for layer in stackup.GetList():
+                ltype = layer.GetType() if hasattr(layer, "GetType") else None
+                lname = layer.GetTypeName() if hasattr(layer, "GetTypeName") else ""
+                if "Solder Mask" in str(lname) or ltype == getattr(pcbnew, "BS_ITEM_TYPE_SOLDERMASK", -1):
+                    if hasattr(layer, "SetColor"):
+                        layer.SetColor("Black")
+                elif "Silk Screen" in str(lname) or ltype == getattr(pcbnew, "BS_ITEM_TYPE_SILKSCREEN", -1):
+                    if hasattr(layer, "SetColor"):
+                        layer.SetColor("White")
+    plot_opts = board.GetPlotOptions()
+    if hasattr(plot_opts, "SetSubtractMaskFromSilk"):
+        plot_opts.SetSubtractMaskFromSilk(True)
 
 
 def _v(x: float, y: float) -> "pcbnew.VECTOR2I":
@@ -58,6 +125,7 @@ def build_board(design: Design, pcb_path: Path) -> None:
     # build.py (design rules, net classes) instead of built-in defaults.
     pcb_path.write_text('(kicad_pcb (version 20260206) (generator "kigen"))\n')
     board = pcbnew.LoadBoard(str(pcb_path))
+    _configure_board_aesthetics(board)
 
     nets = {}
 
@@ -82,6 +150,10 @@ def build_board(design: Design, pcb_path: Path) -> None:
             fp.SetField(key, value)
             fp.GetField(key).SetVisible(False)
         if part.footprint.startswith("MountingHole:"):
+            fp.Reference().SetVisible(False)
+        elif _PASSIVE_REF_RE.match(part.ref):
+            # Keep F.SilkS clean; move passive refdes to F.Fab for assembly drawings.
+            fp.Reference().SetLayer(_layer(board, "F.Fab"))
             fp.Reference().SetVisible(False)
         x, y, rot = part.pcb
         board.Add(fp)
