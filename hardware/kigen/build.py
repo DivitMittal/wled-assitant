@@ -6,6 +6,7 @@ import json
 import shutil
 import subprocess
 import sys
+import zipfile
 from pathlib import Path
 
 from .design import Design
@@ -153,10 +154,16 @@ def _summarise(path: Path) -> None:
 
 
 def export_outputs(design: Design, out: Path) -> None:
-    """Schematic PDF, board renders and STEP for review and the enclosure."""
+    """Export schematic/board docs, 3D renders, STEP, and fab outputs (Gerbers, pos, BOM)."""
     cli = kicad_cli()
     docs = out / "docs"
+    fab = out / "fab"
+    gerber_dir = fab / "gerbers"
     docs.mkdir(exist_ok=True)
+    if gerber_dir.exists():
+        shutil.rmtree(gerber_dir)
+    gerber_dir.mkdir(parents=True)
+
     sch = out / f"{design.name}.kicad_sch"
     pcb = out / f"{design.name}.kicad_pcb"
     cmds = [
@@ -168,11 +175,31 @@ def export_outputs(design: Design, out: Path) -> None:
          "--mirror", "--layers", "Edge.Cuts,B.Cu,B.SilkS,B.Mask", "-o", str(docs / f"{design.name}-bottom.svg"),
          str(pcb)],
         [cli, "pcb", "export", "step", "--subst-models", "--force", "-o", str(out / f"{design.name}.step"), str(pcb)],
+        # Fabrication outputs: Gerbers + Excellon drill, Pick-and-Place CSV, and BOM CSV
+        [cli, "pcb", "export", "gerbers", "--subtract-soldermask", "-o", str(gerber_dir) + "/", str(pcb)],
+        [cli, "pcb", "export", "drill", "--format", "excellon", "--excellon-units", "mm",
+         "--generate-map", "--map-format", "pdf", "-o", str(gerber_dir) + "/", str(pcb)],
+        [cli, "pcb", "export", "pos", "--format", "csv", "--units", "mm", "--side", "both",
+         "-o", str(fab / f"{design.name}-pos.csv"), str(pcb)],
+        [cli, "sch", "export", "bom", "--exclude-dnp", "-o", str(fab / f"{design.name}-bom.csv"), str(sch)],
+        # 3D PNG renders (top, bottom, isometric)
+        [cli, "pcb", "render", "--side", "top", "--quality", "high", "--background", "opaque",
+         "--width", "1600", "--height", "1200", "-o", str(docs / f"{design.name}-top.png"), str(pcb)],
+        [cli, "pcb", "render", "--side", "bottom", "--quality", "high", "--background", "opaque",
+         "--width", "1600", "--height", "1200", "-o", str(docs / f"{design.name}-bottom.png"), str(pcb)],
+        [cli, "pcb", "render", "--side", "top", "--rotate", "-45,0,35", "--quality", "high", "--background", "opaque",
+         "--width", "1600", "--height", "1200", "-o", str(docs / f"{design.name}-iso.png"), str(pcb)],
     ]
     for c in cmds:
         res = subprocess.run(c, capture_output=True, text=True)
         if res.returncode != 0:
             raise RuntimeError(f"{' '.join(c[:4])} failed:\n{res.stdout}\n{res.stderr}")
+
+    gerber_zip = fab / f"{design.name}-gerbers.zip"
+    with zipfile.ZipFile(gerber_zip, "w", compression=zipfile.ZIP_DEFLATED) as zf:
+        for path in sorted(gerber_dir.iterdir()):
+            if path.is_file():
+                zf.write(path, arcname=path.name)
 
 
 def main(design: Design, out: Path) -> int:
