@@ -1,7 +1,11 @@
 # wled-assitant
 
-Desk ambient light firmware: an ESP32-S3 SuperMini (ESP32-S3FH4R2, 4 MB flash / 2 MB PSRAM) running **unmodified upstream WLED v16.0.1** plus one usermod. It drives 144 WS2812B LEDs directly from a 3.3V GPIO through a 220Ω series resistor (no level shifter; the LED PSU is trimmed to 4.75V so the strip reliably reads 3.3V logic), takes HyperHDR frames as **Adalight over the board's own USB-C port**, and reads an HTU21D sensor. Wi-Fi stays on for the Web UI, Home Assistant, OTA and optional MQTT.
+![wled-assitant carrier PCB](hardware/carrier/docs/wled-carrier-top.svg)
 
+Desk ambient light firmware and open-source carrier PCB: an ESP32-S3 SuperMini (ESP32-S3FH4R2, 4 MB flash / 2 MB PSRAM) running **unmodified upstream WLED v16.0.1** plus one usermod. It drives 144 WS2812B LEDs directly from a 3.3V GPIO through a 220Ω series resistor (no level shifter; the LED PSU is trimmed to 4.75V so the strip reliably reads 3.3V logic), takes HyperHDR frames as **Adalight over the board's own USB-C port**, and reads an HTU21D sensor. Wi-Fi stays on for the Web UI, Home Assistant, OTA and optional MQTT.
+
+> **Interactive Viewer:** Open [docs/index.html](docs/index.html) (or GitHub Pages) to inspect the KiCad 10 PCB layout and schematic interactively in **KiCanvas**.
+>
 > **Status:** LED output confirmed working on hardware with the direct 3.3V-GPIO-drive wiring (2026-10-08). Other subsystems (HTU21D, MQTT/HA, full HyperHDR streaming) are still untested on hardware — follow the [test sequence](#first-power-test) before relying on them.
 
 ## Layout
@@ -93,3 +97,10 @@ Set the smoothing update frequency to 60 Hz.
 - **DIN floats at power-on** (GPIO5 isn't driven until WLED's strip init runs, ~1 s after power-on): if stray pixels light briefly, add a 10–100 kΩ pull-down on DIN.
 - **Out-of-spec logic level:** driving WS2812 DIN from 3.3V (even with the PSU trimmed to 4.75V) is below the WS2812 datasheet's nominal 0.7×VDD threshold. It works on this strip/PSU combination as tested, but isn't guaranteed across all strip batches, cable lengths, or temperatures — if it becomes unreliable, the fallback is a level shifter (e.g. 74AHCT125) between GPIO5 and DIN.
 - **SuperMini clones vary:** check `fw-info`. Wi-Fi TX power starts at 8.5 dBm (`LOLIN_WIFI_FIX`); raise it in Config → WiFi if the link is weak.
+
+## Hackaday.io & Open Hardware
+
+- **Interactive Schematic & PCB:** [KiCanvas Viewer](docs/index.html)
+- **Fabrication Releases:** Tagged `v*` releases automatically attach ready-to-order Gerbers + Excellon drill `.zip`, Pick-and-Place (`pos` CSV), BOM CSV, 3D PNG renders (matte black solder mask + ENIG gold finish), schematic PDF, and STEP models via CI.
+- **Project Log & Build Guide:** Designed for Hackaday.io documentation — see [hardware/README.md](hardware/README.md) for the carrier PCB BOM, enclosure print settings, and pre-order verification checklist.
+- **License:** Hardware files, CAD models, and fabrication outputs are licensed under [CERN-OHL-P v2](LICENSE).
