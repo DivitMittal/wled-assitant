@@ -1,14 +1,17 @@
 _: {
   flake.actions-nix.workflows.".github/workflows/hardware-check.yml" = {
-    on = rec {
+    on = {
       push = {
+        branches = ["main"];
+        tags = ["v*"];
+      };
+      pull_request = {
         branches = ["main"];
         paths = [
           "hardware/**"
           ".github/workflows/hardware-check.yml"
         ];
       };
-      pull_request = push;
       workflow_dispatch = {};
     };
     jobs.hardware-check = {
@@ -18,7 +21,7 @@ _: {
         image = "kicad/kicad:10.0";
         options = "--user root";
       };
-      permissions.contents = "read";
+      permissions.contents = "write";
       env.KICAD_CONFIG_HOME = "/tmp/kicad-config";
       steps = [
         {
@@ -67,6 +70,30 @@ _: {
             name = "hardware-reports";
             path = ".validation/";
             if-no-files-found = "ignore";
+          };
+        }
+        {
+          name = "Export fab and 3D render bundles";
+          "if" = "startsWith(github.ref, 'refs/tags/v')";
+          run = ''
+            mkdir -p release-assets
+            for gen in hardware/*/generate.py; do
+              echo "::group::export $gen"
+              python3 "$gen" --export
+              board_dir="$(dirname "$gen")"
+              cp -v "$board_dir"/fab/*-gerbers.zip "$board_dir"/fab/*-pos.csv "$board_dir"/fab/*-bom.csv release-assets/ 2>/dev/null || true
+              cp -v "$board_dir"/docs/*.png "$board_dir"/docs/*.pdf "$board_dir"/*.step release-assets/ 2>/dev/null || true
+              echo "::endgroup::"
+            done
+          '';
+        }
+        {
+          name = "Attach hardware bundles to GitHub Release";
+          "if" = "startsWith(github.ref, 'refs/tags/v')";
+          uses = "softprops/action-gh-release@v2";
+          "with" = {
+            files = "release-assets/*";
+            generate_release_notes = true;
           };
         }
       ];
