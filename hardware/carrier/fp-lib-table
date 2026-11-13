@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "WLEDA")(type "KiCad")(uri "${KIPRJMOD}/WLEDA.pretty")(options "")(descr ""))
+)

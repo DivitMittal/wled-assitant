@@ -1,0 +1,22 @@
+CERN Open Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0)
+
+SPDX-License-Identifier: CERN-OHL-P-2.0
+
+This hardware design, including schematics, PCB layouts, mechanical CAD models,
+and fabrication outputs in this repository, is licensed under the CERN Open
+Hardware Licence Version 2 - Permissive (CERN-OHL-P-2.0).
+
+You may use, copy, modify, and distribute this hardware design and products
+made using it, provided that:
+
+1. You retain all copyright, patent, trademark, and attribution notices in any
+   redistributed design files or documentation.
+2. You include a copy of this licence (or a link to the official CERN-OHL-P v2
+   text at https://ohwr.org/cern_ohl_p_v2.txt) with any redistributed design
+   files.
+3. THE DESIGN AND ANY PRODUCTS MADE USING IT ARE PROVIDED "AS IS", WITHOUT
+   WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE
+   WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, AND
+   NONINFRINGEMENT.
+
+Full licence text: https://ohwr.org/project/cernohl/wikis/Documents/CERN-OHL-version-2

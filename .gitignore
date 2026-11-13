@@ -35,3 +35,12 @@ GEMINI.md
 
 ## local worktrees (jj workspaces, see `wt-add`)
 .worktrees/
+
+## KiCad / CAD local state (see hardware/README.md)
+.validation/
+*.kicad_prl
+*.lck
+*-backups/
+fp-info-cache
+_autosave-*
+__pycache__/
