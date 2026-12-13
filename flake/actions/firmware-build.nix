@@ -1,6 +1,10 @@
 ## Full PlatformIO build against pinned upstream WLED. This is the only place the usermod's
 ## static_asserts and the build-flag wiring get exercised, so it runs on every firmware change.
-{common-actions, ...}: let
+{
+  ghaPins,
+  common-actions,
+  ...
+}: let
   paths = [
     "usermods/**"
     "platformio_override.ini"
@@ -33,7 +37,7 @@ in {
           }
           {
             name = "Cache PlatformIO packages";
-            uses = "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"; # v6.1.0
+            uses = ghaPins.cache;
             "with" = {
               path = "~/.platformio";
               key = "pio-\${{ runner.os }}-\${{ hashFiles('platformio_override.ini', 'scripts/bootstrap.sh') }}";
@@ -46,7 +50,7 @@ in {
           }
           {
             name = "Upload firmware";
-            uses = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"; # v7.0.2
+            uses = ghaPins.uploadArtifact;
             "with" = {
               name = "firmware";
               path = "wled/build_output/release/*.bin";
