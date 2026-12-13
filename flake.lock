@@ -119,11 +119,11 @@
     "infra-nixCfg": {
       "flake": false,
       "locked": {
-        "lastModified": 1789915168,
-        "narHash": "sha256-VHZZSzBhyBW2bTbRN1iFBhmp4ot7N3bBWd1H/aOoTf0=",
+        "lastModified": 1797124793,
+        "narHash": "sha256-aXVH/hrxgC+xhbqSHJrzbgG5HvZCFhHUafN7gS/+93k=",
         "owner": "DivitMittal",
         "repo": "infra-nixCfg",
-        "rev": "f1a2d131a298c42ee98b59de154716af88ce13a9",
+        "rev": "5d1a4705982c2f15c0bc5a54cf745706027ae9ba",
         "type": "github"
       },
       "original": {

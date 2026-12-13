@@ -20,6 +20,7 @@ in {
           git-hooks.text = ''
             ${config.pre-commit.installationScript}
           '';
+          apm-init.text = customLib.mkApmInit pkgs (customLib.mkApmBin pkgs);
         };
         packages = lib.attrsets.attrValues {
           inherit
@@ -42,7 +43,7 @@ in {
             ;
           python = pkgs.python3.withPackages (ps: [ps.pyserial]); # tools/adalight_test.py
           ## AI context
-          apm = customLib.mkUvxBin pkgs "apm" "--from apm-cli apm";
+          apm = customLib.mkApmBin pkgs;
         };
       };
       commands = let
