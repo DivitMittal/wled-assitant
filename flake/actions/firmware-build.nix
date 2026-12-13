@@ -33,7 +33,7 @@ in {
           }
           {
             name = "Cache PlatformIO packages";
-            uses = "actions/cache@v4";
+            uses = "actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9"; # v6.1.0
             "with" = {
               path = "~/.platformio";
               key = "pio-\${{ runner.os }}-\${{ hashFiles('platformio_override.ini', 'scripts/bootstrap.sh') }}";
@@ -46,7 +46,7 @@ in {
           }
           {
             name = "Upload firmware";
-            uses = "actions/upload-artifact@v4";
+            uses = "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9"; # v7.0.2
             "with" = {
               name = "firmware";
               path = "wled/build_output/release/*.bin";
