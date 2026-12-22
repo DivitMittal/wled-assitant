@@ -89,4 +89,4 @@ Set the smoothing update frequency to 60 Hz.
 - **DTR/RTS:** tools that drop DTR while asserting RTS reset the chip. Normal port opens don't.
 - **DIN floats while OE is LOW:** if stray pixels light at power-on, add a 10–100 kΩ pull-down on DIN.
 - **TXS0108E** has weak drive for WS2812; if the first pixel flickers, use a short lead or a 74AHCT125.
-- **SuperMini clones vary:** check `fw-info`. Wi-Fi TX power starts at 8.5 dBm (`LOLIN_WIFI_FIX`); raise it in Config → WiFi if the link is weak.
+- **SuperMini clones vary:** check `fw-info`. Wi-Fi TX power defaults to 19.5 dBm: the one board tested could not join its access point at 8.5 dBm (upstream's `LOLIN_WIFI_FIX` default) but connected at 19.5 dBm. Other boards may differ; change it in Config → WiFi. A board that already has a saved config keeps its saved value after an update.

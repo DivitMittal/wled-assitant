@@ -16,6 +16,8 @@ applyTo: "{platformio_override.ini,scripts/**}"
 - Usermod is linked via `custom_usermods = wled-assitant = symlink://../usermods/wled_assitant` (path relative to `wled/`). This replaces upstream's `audioreactive` default on purpose.
 - `bootstrap.sh` must keep refusing a modified WLED core; compare with `git diff --ignore-cr-at-eol` (upstream ships CRLF files that otherwise look modified).
 - Board: upstream `esp32s3_4M_qspi` / `lolin_s3_mini` (same S3FH4R2 chip). Partition: `WLED_ESP32_4MB_1MB_FS.csv` (2 × 1.5 MB OTA). Check the `Flash:` line after every build.
+- Do not add `LOLIN_WIFI_FIX` back (upstream's `esp32s3_4M_qspi` sets it; our `build_flags` replaces that list). In v16.0.1 its only effect is the default `txPower` in `wled.h`: 8.5 dBm (`txpwr` 34) instead of 19.5 dBm (78) on C3/S2/S3. It does not touch Wi-Fi sleep: `noWifiSleep` defaults to `true` on every ESP32. Hardware result (recorded 2026-12-23, one SuperMini and one access point): no association at 8.5 dBm; at 19.5 dBm, after a reboot, it joined at once and held about -61 to -64 dBm.
+- `txPower` is only a default: a saved `cfg.json` `wifi.txpwr` overrides it (`cfg.cpp`), so existing boards must change it in Config → WiFi.
 
 ## VERIFYING A CHANGE
 
