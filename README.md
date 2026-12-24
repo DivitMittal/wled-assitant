@@ -90,3 +90,7 @@ Set the smoothing update frequency to 60 Hz.
 - **DIN floats while OE is LOW:** if stray pixels light at power-on, add a 10–100 kΩ pull-down on DIN.
 - **TXS0108E** has weak drive for WS2812; if the first pixel flickers, use a short lead or a 74AHCT125.
 - **SuperMini clones vary:** check `fw-info`. Wi-Fi TX power starts at 8.5 dBm (`LOLIN_WIFI_FIX`); raise it in Config → WiFi if the link is weak.
+
+## License
+
+Copyright (c) 2026 Divit Mittal. Licensed under the [EUPL-1.2](LICENSE), the same license as [WLED](https://github.com/wled/WLED), which this usermod is compiled into.
